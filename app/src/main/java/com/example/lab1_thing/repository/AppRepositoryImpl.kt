@@ -1,5 +1,6 @@
 package com.example.lab1_thing.repository
 
+import com.example.lab1_thing.api.AppKtorApi
 import com.example.lab1_thing.dao.AppDao
 import com.example.lab1_thing.model.Artist
 import com.example.lab1_thing.model.HorizontalList
@@ -9,7 +10,8 @@ import com.example.lab1_thing.util.toDomain
 import com.example.lab1_thing.util.toEntity
 
 class AppRepositoryImpl(
-    private val appDao: AppDao
+    private val appDao: AppDao,
+    private val appKtorApi: AppKtorApi
 ) : AppRepository {
 
     // ── Локальні тестові дані ──
@@ -83,4 +85,35 @@ class AppRepositoryImpl(
     override fun getLocalArtists(): List<Artist> = myArtistList
     override fun getLocalTracks(): List<Track> = myAppList.filterIsInstance<Track>()
     override fun getAllLocalData(): List<MyListable> = myAppList
+
+    override suspend fun loadDataFromApi(): Result<Unit> = runCatching {
+        val usersResult = appKtorApi.getUsers()
+        val postsResult = appKtorApi.getPosts()
+
+        val users = usersResult.getOrThrow()
+        val posts = postsResult.getOrThrow()
+
+        val artists = users.map { it.toDomain() }
+        val insertIds = appDao.insertAllArtists(artists.map { it.toEntity() })
+
+        val userIdToLocalId: Map<Int, Int> = users
+            .map { it.id }
+            .zip(insertIds)
+            .toMap()
+            .mapValues { it.value.toInt() }
+
+        val tracks = posts.map { post ->
+            val localArtistId = userIdToLocalId[post.userId]
+            val artist = users.firstOrNull { it.id == post.userId }?.let { u ->
+                Artist(
+                    name = u.name,
+                    country = u.address.city,
+                    id = localArtistId ?: 0
+                )
+            }
+            post.toDomain(artist)
+        }
+
+        appDao.insertAllTracks(tracks.map { it.toEntity() })
+    }
 }

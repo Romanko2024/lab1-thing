@@ -20,6 +20,7 @@ interface AppRepository {
     suspend fun deleteTrack(track: Track)
 
     suspend fun clearAllData()
+    suspend fun loadDataFromApi(): Result<Unit>
 
     // ── Local test data ──
     fun getLocalArtists(): List<Artist>

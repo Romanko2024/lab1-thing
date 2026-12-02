@@ -51,7 +51,12 @@ class HomeViewModel(
             catalogItems.value = appRepository.getAllDataFromDb()
         }
     }
-
+    fun loadFromApiToDb() {
+        viewModelScope.launch {
+            appRepository.loadDataFromApi()
+            catalogItems.value = appRepository.getAllDataFromDb()
+        }
+    }
     fun loadAllLocalDataToDb() {
         viewModelScope.launch {
             appRepository.addArtistsToDb(appRepository.getLocalArtists())

@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
 fun Lab1thingApp(appRepository: AppRepository) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
 
-    // Створюємо HomeViewModel через фабрику, передаючи репозиторій
+    // HomeViewModel через фабрику передаючи репозиторій
     val homeViewModel: HomeViewModel = viewModel(
         factory = viewModelFactory {
             initializer { HomeViewModel(appRepository) }
@@ -149,7 +149,8 @@ fun HomeNavDisplay(
                     onDeleteArtist = viewModel::deleteArtist,
                     onDeleteTrack = viewModel::deleteTrack,
                     onLoadLocalData = viewModel::loadAllLocalDataToDb,
-                    onClearDb = viewModel::clearDb
+                    onClearDb = viewModel::clearDb,
+                    onLoadFromApi = viewModel::loadFromApiToDb
                 )
             }
 
@@ -189,7 +190,8 @@ fun HomeMainContent(
     onDeleteArtist: (Artist) -> Unit,
     onDeleteTrack: (Track) -> Unit,
     onLoadLocalData: () -> Unit,
-    onClearDb: () -> Unit
+    onClearDb: () -> Unit,
+    onLoadFromApi: () -> Unit
 ) {
     // Стани для діалогів
     var showAddArtistDialog by remember { mutableStateOf(false) }
@@ -223,6 +225,11 @@ fun HomeMainContent(
                 modifier = Modifier.fillMaxWidth()
             ) { Text("Завантажити тестові дані в БД") }
             Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = onLoadFromApi,
+                modifier = Modifier.fillMaxWidth()
+            ) { Text("🌐 Завантажити з API (jsonplaceholder)") }
             Button(
                 onClick = onClearDb,
                 modifier = Modifier.fillMaxWidth()

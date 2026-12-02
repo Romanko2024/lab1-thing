@@ -9,7 +9,9 @@ plugins {
 android {
     namespace = "com.example.lab1_thing"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
@@ -66,5 +68,10 @@ dependencies {
     implementation(libs.androidx.room3.runtime)
     implementation("androidx.compose.material:material-icons-extended")
     ksp(libs.androidx.room3.compiler)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.okhttp)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.kotlinx.serialization.core)
 
 }
